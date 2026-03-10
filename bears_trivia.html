@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monsters of the Midway | Hardcore Trivia</title>
+    <!-- Modern font pairing -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Chicago Bears Premium Deep Palette */
+            --navy: #0B162C;
+            --orange: #C83803;
+            --white: #FFFFFF;
+            --gray: #E0E0E0;
+            --dark-gray: #1E2A40;
+            --glass-bg: rgba(11, 22, 44, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glow: 0 0 20px rgba(200, 56, 3, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at center, #1a2a47 0%, var(--navy) 100%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient background accents */
+        .ambient-light {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        .light-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--navy);
+            top: -100px;
+            left: -100px;
+        }
+
+        .light-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(200, 56, 3, 0.15);
+            bottom: -200px;
+            right: -100px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+        }
+
+        .glass-panel.active {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-style: italic;
+            color: var(--orange);
+            text-shadow: var(--glow);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--orange) 0%, #a62e02 100%);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(200, 56, 3, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(200, 56, 3, 0.6);
+        }
+
+        /* Quiz Interface */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--orange);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--orange);
+        }
+
+        .question-text {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.25rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            color: var(--white);
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--orange);
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .option-btn.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Modal / Explanation */
+        .explanation-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 22, 44, 0.95);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            text-align: center;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.4s ease;
+        }
+
+        .explanation-overlay.show {
+            opacity: 1;
+            z-index: 20;
+        }
+
+        .explanation-overlay h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .explanation-text {
+            font-size: 1.25rem;
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+
+        /* Result Screen */
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0 auto 2rem;
+            box-shadow: var(--glow);
+        }
+
+        .rank-title {
+            font-size: 2rem;
+            color: var(--orange);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-panel active">
+            <h1>Monsters of the Midway</h1>
+            <p class="subtitle">A hardcore trivia trial designed for true Chicago Bears fans. Spanning a lifetime of deep cuts, profound connections, and painful memories.<br>Prove your worth.</p>
+            <button class="btn" onclick="startGame()">Bear Down</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="glass-panel" style="position: relative;">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="question-tracker" style="color: var(--orange); font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase;">Question 1 / 7</p>
+            <div id="question-text" class="question-text">Question goes here</div>
+            <div id="options" class="options-grid">
+                <!-- Options injected by JS -->
+            </div>
+
+            <!-- Explanation Overlay -->
+            <div id="explanation-overlay" class="explanation-overlay">
+                <h2 id="result-title">Correct!</h2>
+                <div id="explanation-text" class="explanation-text">Explanation goes here.</div>
+                <button class="btn" onclick="nextQuestion()">Next Play</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="glass-panel text-center">
+            <h1>Game Over</h1>
+            <div class="score-circle">
+                <span id="final-score">0</span><span style="font-size: 1.5rem; color: var(--gray)">/7</span>
+            </div>
+            <h3 id="rank-title" class="rank-title">Tier</h3>
+            <p id="rank-desc" class="subtitle">Description</p>
+            <button class="btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const triviaData = [
+            {
+                question: "George Halas originally founded the team as the Decatur Staleys. When they moved to Wrigley Field, why did he rename them the 'Bears'?",
+                options: [
+                    "Because football players are bigger than baseball players",
+                    "He saw a bear at the Lincoln Park Zoo",
+                    "It was his high school mascot",
+                    "To intimidate the rival Green Bay Packers"
+                ],
+                answer: 0,
+                explanation: "Halas reasoned that if the baseball team sharing the field was the Cubs, and football players were naturally larger than baseball players, his team should logically be named the Bears."
+            },
+            {
+                question: "The 1985 Bears were historically dominant, but one team ruined their perfect season. Who was the backup QB who started for the Bears in that sole loss to the Dolphins?",
+                options: [
+                    "Mike Tomczak",
+                    "Steve Fuller",
+                    "Rusty Lisch",
+                    "Greg Landry"
+                ],
+                answer: 1,
+                explanation: "Jim McMahon was injured, and Steve Fuller started in the 38-24 shootout loss to Dan Marino's Dolphins on MNF, preserving the '72 Dolphins' unique perfect season."
+            },
+            {
+                question: "Which Bears quarterback is the ONLY one in the franchise's storied (and sometimes painful) history to throw for over 4,000 yards in a single season?",
+                options: [
+                    "Erik Kramer",
+                    "Jay Cutler",
+                    "Sid Luckman",
+                    "Mitch Trubisky"
+                ],
+                answer: 0,
+                explanation: "A notoriously deep cut for Bears fans. Erik Kramer threw for 4,116 yards in 1995. Even Jay Cutler never broke the 4,000-yard mark during his tenure in Chicago."
+            },
+            {
+                question: "Which legendary Bears defender cemented his legacy by returning interceptions for game-winning, walk-off overtime touchdowns in back-to-back weeks in 2001?",
+                options: [
+                    "Lance Briggs",
+                    "Brian Urlacher",
+                    "Nathan Vasher",
+                    "Mike Brown"
+                ],
+                answer: 3,
+                explanation: "In consecutive weeks against the 49ers and Browns in 2001, safety Mike Brown returned stunning interceptions for walk-off OT touchdowns, cementing his legacy as an all-time fan favorite."
+            },
+            {
+                question: "In the famous 2006 'They are who we thought they were' MNF comeback, the Bears scored 24 points without an offensive TD. Who did NOT score a defensive/special teams TD that night?",
+                options: [
+                    "Brian Urlacher",
+                    "Mike Brown",
+                    "Charles Tillman",
+                    "Devin Hester"
+                ],
+                answer: 0,
+                explanation: "Urlacher played the game of his life (19 tackles) and famously stripped Edgerrin James (which Tillman recovered for a TD), but Brian himself didn't hit the endzone. Brown had a fumble return TD, and Hester had a game-winning punt return TD."
+            },
+            {
+                question: "Devastating memories: Who caught the ONLY touchdown pass for the Bears in the devastating 2010 NFC Championship game against the Packers?",
+                options: [
+                    "Devin Hester",
+                    "Johnny Knox",
+                    "Earl Bennett",
+                    "Greg Olsen"
+                ],
+                answer: 2,
+                explanation: "Backup QB Caleb Hanie threw a 35-yard TD pass to Earl Bennett in the 4th quarter. While everyone remembers the heartbreaking Hanie and Cutler interceptions, Bennett briefly gave the Bears hope."
+            },
+            {
+                question: "In 2012, Charles 'Peanut' Tillman forced an unbelievable, NFL-record 4 fumbles in a single game against which team?",
+                options: [
+                    "Detroit Lions",
+                    "Tennessee Titans",
+                    "Green Bay Packers",
+                    "Carolina Panthers"
+                ],
+                answer: 1,
+                explanation: "In a 51-20 blowout win over the Titans, Tillman perfected the 'Peanut Punch,' forcing a ridiculous 4 fumbles in one game. He forced 10 fumbles that entire season, fundamentally revolutionizing how defensive backs tackle."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const qText = document.getElementById('question-text');
+        const qTracker = document.getElementById('question-tracker');
+        const optionsBox = document.getElementById('options');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const explanationOverlay = document.getElementById('explanation-overlay');
+        const resultTitle = document.getElementById('result-title');
+        const explanationText = document.getElementById('explanation-text');
+
+        function startGame() {
+            startScreen.classList.remove('active');
+            setTimeout(() => {
+                quizScreen.classList.add('active');
+                loadQuestion();
+            }, 300);
+        }
+
+        function loadQuestion() {
+            // Update Progress
+            const progress = (currentQuestion / triviaData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            qTracker.innerText = `Question ${currentQuestion + 1} / ${triviaData.length}`;
+
+            // Load Text
+            const currentObj = triviaData[currentQuestion];
+            qText.innerText = currentObj.question;
+            
+            // Clear prior options
+            optionsBox.innerHTML = '';
+            
+            // Append options
+            currentObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx, btnElement) {
+            const currentObj = triviaData[currentQuestion];
+            const isCorrect = (selectedIdx === currentObj.answer);
+            
+            // Disable all buttons
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                btnElement.classList.add('pulse');
+                score++;
+                resultTitle.innerText = "Touchdown!";
+                resultTitle.style.color = "#2ecc71";
+            } else {
+                btnElement.classList.add('wrong');
+                btnElement.classList.add('shake');
+                
+                // highlight correct answer
+                allBtns[currentObj.answer].classList.add('correct');
+                
+                resultTitle.innerText = "Incomplete.";
+                resultTitle.style.color = "#e74c3c";
+            }
+
+            explanationText.innerText = currentObj.explanation;
+
+            // Show explanation modal after slight delay for animation visibility
+            setTimeout(() => {
+                explanationOverlay.classList.add('show');
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            explanationOverlay.classList.remove('show');
+            currentQuestion++;
+            
+            setTimeout(() => {
+                if(currentQuestion < triviaData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 400); // Wait for modal fade out
+        }
+
+        function showResults() {
+            quizScreen.classList.remove('active');
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+                resultScreen.classList.add('active');
+                
+                document.getElementById('final-score').innerText = score;
+                
+                const rTitle = document.getElementById('rank-title');
+                const rDesc = document.getElementById('rank-desc');
+
+                if (score === 7) {
+                    rTitle.innerText = "George Halas Incarnate";
+                    rTitle.style.color = "#2ecc71";
+                    rDesc.innerText = "Flawless victory. You bleed navy and burnt orange. You remember every heartbreak and triumph.";
+                } else if (score >= 5) {
+                    rTitle.innerText = "Monsters of the Midway";
+                    rDesc.innerText = "Incredible work. You're a true die-hard fan. You remember the golden days and the painful rebuilds alike.";
+                } else if (score >= 3) {
+                    rTitle.innerText = "Fair-Weather Fan";
+                    rDesc.innerText = "You know the basics, but you need to study some more tape. Hit the film room.";
+                } else {
+                    rTitle.innerText = "Packers Spy";
+                    rTitle.style.color = "#e74c3c";
+                    rDesc.innerText = "Are you sure you aren't from Wisconsin? Terrible execution. Back to training camp.";
+                }
+            }, 300);
+        }
+    </script>
+</body>
+</html>
